@@ -1,0 +1,133 @@
+@startuml Class_Diagram
+!define TABLE(name,desc) class name as "desc" << (T,#FFAAAA) >>
+
+title HR System Class Diagram
+
+package "Models" {
+  class Employee {
+    +id: Integer
+    +employee_id: String
+    +first_name: String
+    +last_name: String
+    +email: String
+    +phone: String
+    +department: String
+    +position: String
+    +hire_date: Date
+    +status: String
+    +created_at: DateTime
+    +updated_at: DateTime
+    
+    +to_dict(): Dictionary
+    +validate(): Boolean
+  }
+  
+  class BackgroundCheck {
+    +id: Integer
+    +employee_id: Integer
+    +check_type: String
+    +status: String
+    +requested_date: DateTime
+    +completed_date: DateTime
+    +result: String
+    +notes: Text
+    +external_reference: String
+    
+    +to_dict(): Dictionary
+    +update_status(status: String): void
+    +mark_completed(): void
+  }
+  
+  class VerificationRequest {
+    +id: Integer
+    +employee_id: Integer
+    +request_type: String
+    +request_data: JSON
+    +response_data: JSON
+    +status: String
+    +created_at: DateTime
+    +processed_at: DateTime
+    
+    +to_dict(): Dictionary
+    +process_response(data: JSON): void
+    +is_completed(): Boolean
+  }
+}
+
+package "Services" {
+  class EmployeeService {
+    +create_employee(data: Dict): Employee
+    +update_employee(id: Integer, data: Dict): Employee
+    +get_employee(id: Integer): Employee
+    +get_all_employees(filters: Dict): List[Employee]
+    +deactivate_employee(id: Integer): Boolean
+    +validate_employee_data(data: Dict): Boolean
+  }
+  
+  class BackgroundCheckService {
+    +create_check(employee_id: Integer, check_type: String): BackgroundCheck
+    +update_check_status(check_id: Integer, status: String): BackgroundCheck
+    +get_checks_by_employee(employee_id: Integer): List[BackgroundCheck]
+    +get_pending_checks(): List[BackgroundCheck]
+    +complete_check(check_id: Integer, result: String): BackgroundCheck
+  }
+  
+  class VerificationService {
+    +create_verification_request(employee_id: Integer, type: String): VerificationRequest
+    +process_bank_verification(request: VerificationRequest): Dict
+    +process_homeoffice_verification(request: VerificationRequest): Dict
+    +process_credit_verification(request: VerificationRequest): Dict
+    +simulate_external_call(request: VerificationRequest): Dict
+  }
+  
+  class ExternalAPIService {
+    +call_bank_api(data: Dict): Dict
+    +call_homeoffice_api(data: Dict): Dict
+    +call_credit_agency_api(data: Dict): Dict
+    +handle_api_response(response: Dict): Dict
+    +retry_failed_requests(): void
+  }
+}
+
+package "Controllers" {
+  class EmployeeController {
+    +get_employees(): Response
+    +create_employee(): Response
+    +get_employee_by_id(id: Integer): Response
+    +update_employee(id: Integer): Response
+    +delete_employee(id: Integer): Response
+  }
+  
+  class BackgroundCheckController {
+    +get_background_checks(): Response
+    +create_background_check(): Response
+    +update_background_check(id: Integer): Response
+    +get_checks_by_employee(employee_id: Integer): Response
+  }
+  
+  class VerificationController {
+    +create_verification_request(): Response
+    +get_verification_status(id: Integer): Response
+    +process_verification_callback(): Response
+  }
+  
+  class HealthController {
+    +health_check(): Response
+    +system_status(): Response
+  }
+}
+
+' Relationships
+Employee ||--o{ BackgroundCheck : "has many"
+Employee ||--o{ VerificationRequest : "has many"
+
+EmployeeController --> EmployeeService : uses
+BackgroundCheckController --> BackgroundCheckService : uses
+VerificationController --> VerificationService : uses
+
+EmployeeService --> Employee : manages
+BackgroundCheckService --> BackgroundCheck : manages
+VerificationService --> VerificationRequest : manages
+VerificationService --> ExternalAPIService : uses
+
+@enduml

@@ -1,0 +1,51 @@
+@startuml Activity_EmployeeOnboarding
+title Employee Onboarding Activity Diagram
+
+start
+
+:Receive new employee details;
+
+if (Employee data valid?) then (yes)
+  :Create employee record;
+  :Generate employee ID;
+  :Save to database;
+  
+  if (Position requires background checks?) then (yes)
+    fork
+      :Request DBS check;
+    fork again
+      :Request credit check;
+    fork again
+      :Request Home Office verification;
+    end fork
+    
+    :Monitor check progress;
+    
+    repeat
+      :Check status of all verifications;
+      :Update employee record;
+    repeat while (All checks complete?) is (no)
+    
+    if (All checks passed?) then (yes)
+      :Activate employee account;
+      :Send welcome email;
+      :Schedule orientation;
+      :Employee onboarding complete;
+    else (no)
+      :Flag for HR review;
+      :Request additional documentation;
+      :Manual review process;
+    endif
+  else (no)
+    :Activate employee account;
+    :Send welcome email;
+    :Employee onboarding complete;
+  endif
+else (no)
+  :Return validation errors;
+  :Request corrected information;
+endif
+
+stop
+
+@enduml

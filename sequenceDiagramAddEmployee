@@ -1,0 +1,42 @@
+@startuml Sequence_CreateEmployee
+title Create Employee Sequence Diagram
+
+actor "HR Administrator" as HRA
+participant "EmployeeController" as EC
+participant "EmployeeService" as ES
+participant "Employee" as E
+database "Database" as DB
+
+HRA -> EC: POST /api/employees\n{employee_data}
+activate EC
+
+EC -> EC: validate_request_data()
+alt data is valid
+  EC -> ES: create_employee(data)
+  activate ES
+  
+  ES -> ES: validate_employee_data(data)
+  alt validation passes
+    ES -> E: new Employee(data)
+    activate E
+    E -> DB: save()
+    E --> ES: employee_instance
+    deactivate E
+    
+    ES --> EC: employee_created
+    deactivate ES
+    
+    EC -> EC: format_response(employee)
+    EC --> HRA: 201 Created\n{employee_data}
+  else validation fails
+    ES --> EC: validation_error
+    deactivate ES
+    EC --> HRA: 400 Bad Request\n{error_message}
+  end
+else data is invalid
+  EC --> HRA: 400 Bad Request\n{validation_error}
+end
+
+deactivate EC
+
+@enduml

@@ -1,0 +1,66 @@
+@startuml Database_ERD
+!define table(x) class x << (T,#FFAAAA) >>
+!define primary_key(x) <u>x</u>
+!define foreign_key(x) <i>x</i>
+
+title HR System Database ERD
+
+table(employees) {
+  primary_key(id) : INTEGER
+  employee_id : VARCHAR(20) UNIQUE
+  first_name : VARCHAR(50) NOT NULL
+  last_name : VARCHAR(50) NOT NULL
+  email : VARCHAR(100) UNIQUE NOT NULL
+  phone : VARCHAR(20)
+  department : VARCHAR(50)
+  position : VARCHAR(100)
+  hire_date : DATE
+  status : VARCHAR(20) DEFAULT 'Active'
+  created_at : TIMESTAMP DEFAULT NOW()
+  updated_at : TIMESTAMP DEFAULT NOW()
+}
+
+table(background_checks) {
+  primary_key(id) : INTEGER
+  foreign_key(employee_id) : INTEGER NOT NULL
+  check_type : VARCHAR(50) NOT NULL
+  status : VARCHAR(20) DEFAULT 'Pending'
+  requested_date : TIMESTAMP DEFAULT NOW()
+  completed_date : TIMESTAMP
+  result : VARCHAR(20)
+  notes : TEXT
+  external_reference : VARCHAR(100)
+}
+
+table(verification_requests) {
+  primary_key(id) : INTEGER
+  foreign_key(employee_id) : INTEGER NOT NULL
+  request_type : VARCHAR(50) NOT NULL
+  request_data : JSONB
+  response_data : JSONB
+  status : VARCHAR(20) DEFAULT 'Pending'
+  created_at : TIMESTAMP DEFAULT NOW()
+  processed_at : TIMESTAMP
+}
+
+table(audit_logs) {
+  primary_key(id) : INTEGER
+  table_name : VARCHAR(50) NOT NULL
+  record_id : INTEGER NOT NULL
+  action : VARCHAR(20) NOT NULL
+  old_values : JSONB
+  new_values : JSONB
+  user_id : VARCHAR(50)
+  timestamp : TIMESTAMP DEFAULT NOW()
+}
+
+' Relationships
+employees ||--o{ background_checks : "employee_id"
+employees ||--o{ verification_requests : "employee_id"
+
+' Indexes
+note bottom of employees : "Indexes:\n- employee_id (UNIQUE)\n- email (UNIQUE)\n- department\n- status"
+note bottom of background_checks : "Indexes:\n- employee_id\n- check_type\n- status\n- requested_date"
+note bottom of verification_requests : "Indexes:\n- employee_id\n- request_type\n- status\n- created_at"
+
+@enduml

@@ -1,0 +1,53 @@
+@startuml Sequence_BackgroundCheck
+title Background Check Process Sequence Diagram
+
+actor "HR Manager" as HRM
+participant "BackgroundCheckController" as BCC
+participant "BackgroundCheckService" as BCS
+participant "VerificationService" as VS
+participant "ExternalAPIService" as EAS
+participant "External Agency" as EA
+database "Database" as DB
+
+HRM -> BCC: POST /api/background-checks\n{employee_id, check_type}
+activate BCC
+
+BCC -> BCS: create_check(employee_id, check_type)
+activate BCS
+
+BCS -> BCS: validate_employee_exists()
+alt employee exists
+  BCS -> DB: save_background_check()
+  DB --> BCS: check_created
+  
+  BCS -> VS: create_verification_request(employee_id, check_type)
+  activate VS
+  
+  VS -> EAS: call_external_api(check_type, data)
+  activate EAS
+  
+  EAS -> EA: HTTP Request
+  activate EA
+  EA --> EAS: API Response
+  deactivate EA
+  
+  EAS --> VS: processed_response
+  deactivate EAS
+  
+  VS -> DB: save_verification_response()
+  VS --> BCS: verification_initiated
+  deactivate VS
+  
+  BCS --> BCC: background_check_created
+  deactivate BCS
+  
+  BCC --> HRM: 201 Created\n{check_details}
+else employee not found
+  BCS --> BCC: employee_not_found_error
+  deactivate BCS
+  BCC --> HRM: 404 Not Found\n{error_message}
+end
+
+deactivate BCC
+
+@enduml

@@ -1,0 +1,38 @@
+# Flask and Core Dependencies
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+Flask-Migrate==4.0.5
+Werkzeug==2.3.7
+
+# Database Drivers (Windows compatible)
+SQLAlchemy==2.0.21
+
+# Testing Dependencies
+pytest==7.4.2
+pytest-flask==1.2.0
+pytest-cov==4.1.0
+pytest-mock==3.11.1
+
+# Development and Debugging
+python-dotenv==1.0.0
+flask-cors==4.0.0
+
+# Production Server (Windows compatible - using Waitress instead of uWSGI)
+waitress==2.1.2
+gunicorn==21.2.0; sys_platform != "win32"
+
+# Monitoring and Logging
+prometheus-client==0.17.1
+
+# Security
+flask-limiter==3.5.0
+flask-jwt-extended==4.5.3
+
+# Documentation
+flask-restx==1.1.0
+marshmallow==3.20.1
+
+# Additional utilities
+requests==2.31.0
+python-dateutil==2.8.2
+click==8.1.7

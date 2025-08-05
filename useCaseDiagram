@@ -1,0 +1,71 @@
+@startuml UseCase_Diagram
+!define RECTANGLE class
+
+title HR System Use Case Diagram
+
+left to right direction
+
+actor "HR Manager" as HRM
+actor "HR Administrator" as HRA
+actor "System Administrator" as SA
+actor "External Systems" as EXT
+
+rectangle "HR System" {
+  usecase "Manage Employees" as UC1
+  usecase "Create Employee Record" as UC2
+  usecase "Update Employee Details" as UC3
+  usecase "View Employee Information" as UC4
+  usecase "Deactivate Employee" as UC5
+  
+  usecase "Manage Background Checks" as UC6
+  usecase "Request DBS Check" as UC7
+  usecase "Request Credit Check" as UC8
+  usecase "Update Check Status" as UC9
+  usecase "View Check Results" as UC10
+  
+  usecase "External Verification" as UC11
+  usecase "Bank Verification" as UC12
+  usecase "Home Office Verification" as UC13
+  usecase "Credit Agency Verification" as UC14
+  
+  usecase "Generate Reports" as UC15
+  usecase "Monitor System Health" as UC16
+  usecase "Manage User Access" as UC17
+}
+
+HRM --> UC1
+HRM --> UC6
+HRM --> UC15
+HRM --> UC4
+HRM --> UC10
+
+HRA --> UC2
+HRA --> UC3
+HRA --> UC7
+HRA --> UC8
+HRA --> UC9
+HRA --> UC4
+
+SA --> UC16
+SA --> UC17
+SA --> UC5
+
+EXT --> UC12
+EXT --> UC13
+EXT --> UC14
+
+UC1 ..> UC2 : <<include>>
+UC1 ..> UC3 : <<include>>
+UC1 ..> UC4 : <<include>>
+UC1 ..> UC5 : <<include>>
+
+UC6 ..> UC7 : <<include>>
+UC6 ..> UC8 : <<include>>
+UC6 ..> UC9 : <<include>>
+UC6 ..> UC10 : <<include>>
+
+UC11 ..> UC12 : <<include>>
+UC11 ..> UC13 : <<include>>
+UC11 ..> UC14 : <<include>>
+
+@enduml

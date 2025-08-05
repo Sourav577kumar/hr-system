@@ -1,0 +1,82 @@
+@startuml Component_Diagram
+title HR System Component Diagram
+
+package "Presentation Layer" {
+  [REST API] as API
+  [Postman Collection] as POSTMAN
+  [API Documentation] as DOCS
+}
+
+package "Business Logic Layer" {
+  [Employee Service] as EMP_SVC
+  [Background Check Service] as BG_SVC
+  [Verification Service] as VER_SVC
+  [External API Service] as EXT_SVC
+}
+
+package "Data Access Layer" {
+  [Employee Repository] as EMP_REPO
+  [Background Check Repository] as BG_REPO
+  [Verification Repository] as VER_REPO
+  [Database Models] as MODELS
+}
+
+package "External Systems" {
+  [DBS System] as DBS
+  [Credit Agencies] as CREDIT
+  [Home Office] as HO
+  [Banks] as BANKS
+}
+
+package "Infrastructure" {
+  [Flask Framework] as FLASK
+  [SQLAlchemy ORM] as ORM
+  [PostgreSQL Database] as DB
+  [Redis Cache] as REDIS
+}
+
+package "Testing" {
+  [Unit Tests] as UNIT
+  [Integration Tests] as INTEGRATION
+  [API Tests] as API_TESTS
+}
+
+package "Deployment" {
+  [Docker] as DOCKER
+  [AWS EC2] as EC2
+  [GitHub Actions] as CI_CD
+}
+
+' Connections
+API --> EMP_SVC
+API --> BG_SVC
+API --> VER_SVC
+
+EMP_SVC --> EMP_REPO
+BG_SVC --> BG_REPO
+VER_SVC --> VER_REPO
+VER_SVC --> EXT_SVC
+
+EMP_REPO --> MODELS
+BG_REPO --> MODELS
+VER_REPO --> MODELS
+
+MODELS --> ORM
+ORM --> DB
+
+EXT_SVC --> DBS
+EXT_SVC --> CREDIT
+EXT_SVC --> HO
+EXT_SVC --> BANKS
+
+FLASK --> API
+REDIS --> EMP_SVC
+
+UNIT --> EMP_SVC
+INTEGRATION --> API
+API_TESTS --> POSTMAN
+
+DOCKER --> EC2
+CI_CD --> DOCKER
+
+@enduml
